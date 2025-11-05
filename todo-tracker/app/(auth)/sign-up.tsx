@@ -1,4 +1,4 @@
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
@@ -13,26 +13,8 @@ import {
 } from 'react-native-paper'
 import * as Yup from 'yup'
 import { authClient } from '@/lib/auth-client';
-
-const styles = StyleSheet.create({
-  minWidth: {
-    minWidth: 500
-  },
-  screen: {
-    flex: 1,
-    gap: 16,
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: {
-    height: 125,
-    width: 125,
-    borderRadius: 16,
-    marginBottom: 32,
-    marginHorizontal: 'auto',
-  }
-})
+import { styles as authScreenStyles } from '@/lib/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SignUp = () => {
   const handleSignUp = async (values: typeof initialValues) => {
@@ -48,21 +30,24 @@ const SignUp = () => {
 
   const initialValues = { username: '', password: '' }
   return (
-    <Surface style={styles.screen}>
+    <SafeAreaView style={authScreenStyles.screen}>
       <Image
         alt="Logo"
         source={require('@/assets/images/icon.png')}
-        style={styles.logo}
+        style={authScreenStyles.logo}
       />
 
-      <Text variant="headlineLarge">
-        Sign up
-      </Text>
-      <Text variant="bodyLarge" >
-        Please create a new account
-      </Text>
+      <View style={{ marginVertical: 16, alignItems: 'center' }}>
+        <Text variant="headlineLarge">
+          Sign up
+        </Text>
+        <Text variant="bodyLarge" >
+          Please create a new account
+        </Text>
+      </View>
 
       <Formik
+        validateOnMount
         initialValues={initialValues}
         onSubmit={handleSignUp}
         validationSchema={Yup.object().shape({
@@ -79,9 +64,9 @@ const SignUp = () => {
             .required('Please enter a password'),
         })}
       >
-        {({ handleChange, handleBlur, handleSubmit, values, errors }) => (
-          <>
-            <Surface style={styles.minWidth} elevation={0}>
+        {({ handleChange, handleBlur, handleSubmit, values, errors, isValid }) => (
+          <View>
+            <Surface elevation={0}>
               <TextInput
                 maxLength={64}
                 label="Username"
@@ -89,7 +74,7 @@ const SignUp = () => {
                 error={!!errors.username}
                 onBlur={handleBlur('username')}
                 right={64 - values.username.length}
-                placeholder="Enter your username..."
+                placeholder="Choose a username..."
                 onChangeText={handleChange('username')}
               />
               <HelperText type="error" visible={!!errors.username}>
@@ -97,7 +82,7 @@ const SignUp = () => {
               </HelperText>
             </Surface>
 
-            <Surface style={styles.minWidth} elevation={0}>
+            <Surface elevation={0}>
               <TextInput
                 maxLength={64}
                 label="Password"
@@ -105,7 +90,7 @@ const SignUp = () => {
                 error={!!errors.password}
                 onBlur={handleBlur('password')}
                 right={64 - values.password.length}
-                placeholder="Enter your password..."
+                placeholder="Enter a password..."
                 onChangeText={handleChange('password')}
               />
               <HelperText type="error" visible={!!errors.password}>
@@ -114,17 +99,17 @@ const SignUp = () => {
             </Surface>
 
 
-            <Button style={styles.minWidth} mode="contained" onPress={() => handleSubmit()}>
+            <Button mode="contained" onPress={() => handleSubmit()} disabled={!isValid}>
               Sign up
             </Button>
-          </>
+          </View>
         )}
       </Formik>
 
-      <Link style={styles.minWidth} href="/(auth)/sign-in" asChild>
-        <Button mode='contained-tonal'> Sign in </Button>
+      <Link href="/(auth)/sign-in" asChild>
+        <Button mode='text'> Sign in </Button>
       </Link>
-    </Surface>
+    </SafeAreaView>
   )
 }
 

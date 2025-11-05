@@ -1,4 +1,4 @@
-import { Alert, StyleSheet } from 'react-native';
+import { Alert } from 'react-native';
 
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
@@ -13,26 +13,9 @@ import {
 } from 'react-native-paper'
 import * as Yup from 'yup'
 import { authClient } from '@/lib/auth-client';
-
-const styles = StyleSheet.create({
-  minWidth: {
-    minWidth: 500
-  },
-  screen: {
-    flex: 1,
-    gap: 16,
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: {
-    height: 125,
-    width: 125,
-    borderRadius: 16,
-    marginBottom: 32,
-    marginHorizontal: 'auto',
-  }
-})
+import { styles as authScreenStyles } from '@/lib/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
 const SignIn = () => {
   const handleSignIn = async (values: typeof initialValues) => {
@@ -46,23 +29,27 @@ const SignIn = () => {
     }
   };
 
+
   const initialValues = { username: '', password: '' }
   return (
-    <Surface style={styles.screen}>
+    <SafeAreaView style={authScreenStyles.screen}>
       <Image
         alt="Logo"
         source={require('@/assets/images/icon.png')}
-        style={styles.logo}
+        style={authScreenStyles.logo}
       />
 
-      <Text variant="headlineLarge">
-        Sign in
-      </Text>
-      <Text variant="bodyLarge" >
-        Please sign in to your account
-      </Text>
+      <View style={{ marginVertical: 16, alignItems: 'center' }}>
+        <Text variant="headlineLarge">
+          Sign in
+        </Text>
+        <Text variant="bodyLarge" >
+          Please sign in to your account
+        </Text>
+      </View>
 
       <Formik
+        validateOnMount
         initialValues={initialValues}
         onSubmit={handleSignIn}
         validationSchema={Yup.object().shape({
@@ -79,9 +66,9 @@ const SignIn = () => {
             .required('Please enter a password'),
         })}
       >
-        {({ handleChange, handleBlur, handleSubmit, values, errors }) => (
-          <>
-            <Surface style={styles.minWidth} elevation={0}>
+        {({ handleChange, handleBlur, handleSubmit, values, errors, isValid }) => (
+          <View>
+            <Surface elevation={0}>
               <TextInput
                 maxLength={64}
                 label="Username"
@@ -97,7 +84,7 @@ const SignIn = () => {
               </HelperText>
             </Surface>
 
-            <Surface style={styles.minWidth} elevation={0}>
+            <Surface elevation={0}>
               <TextInput
                 maxLength={64}
                 label="Password"
@@ -114,19 +101,18 @@ const SignIn = () => {
             </Surface>
 
 
-            <Button style={styles.minWidth} mode="contained" onPress={() => handleSubmit()}>
+            <Button mode="contained" onPress={() => handleSubmit()} disabled={!isValid}>
               Sign in
             </Button>
-          </>
+          </View>
         )}
       </Formik>
 
-      <Link style={styles.minWidth} href="/(auth)/sign-up" asChild>
-        <Button mode='contained-tonal'> Sign up </Button>
+      <Link href="/(auth)/sign-up" asChild>
+        <Button mode='text'> Sign up </Button>
       </Link>
-    </Surface>
+    </SafeAreaView>
   )
 }
 
 export default SignIn
-

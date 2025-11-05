@@ -6,7 +6,8 @@ import 'react-native-reanimated';
 import { authClient } from "@/lib/auth-client";
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { adaptNavigationTheme, PaperProvider } from 'react-native-paper';
+import { adaptNavigationTheme } from 'react-native-paper';
+import { Material3ThemeProvider } from '@/lib/theme';
 
 const { DarkTheme, LightTheme } = adaptNavigationTheme({
   reactNavigationDark: NavDarkTheme,
@@ -22,22 +23,22 @@ export default function RootLayout() {
     <ThemeProvider
       value={
         colorScheme === 'light'
-          ? { ...LightTheme, fonts: NavLightTheme.fonts }
-          : { ...DarkTheme, fonts: NavDarkTheme.fonts }
+          ? LightTheme
+          : DarkTheme
       }
     >
-      <PaperProvider>
+      <Material3ThemeProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={isAuthenticated}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
+          <Stack.Screen name="(auth)" />
           <Stack.Protected guard={!isAuthenticated}>
-            <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
 
         <StatusBar style="auto" />
-      </PaperProvider>
+      </Material3ThemeProvider>
     </ThemeProvider>
   );
 }

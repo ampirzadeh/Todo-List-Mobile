@@ -1,7 +1,7 @@
 export const authClient = {
   useSession() {
     return {
-      data: false
+      data: true
     }
   }
 }
