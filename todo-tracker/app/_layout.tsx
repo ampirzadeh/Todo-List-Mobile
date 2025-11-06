@@ -32,8 +32,8 @@ export default function RootLayout() {
           <Stack.Protected guard={isAuthenticated}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
-          <Stack.Screen name="(auth)" />
           <Stack.Protected guard={!isAuthenticated}>
+            <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
 

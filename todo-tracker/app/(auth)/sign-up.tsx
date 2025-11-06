@@ -18,17 +18,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SignUp = () => {
   const handleSignUp = async (values: typeof initialValues) => {
-    const signInResponse = await authClient.signIn.email({
-      email: values.username,
-      password: values.password,
-    });
-    if (signInResponse.error) {
-      Alert.alert("Error", signInResponse.error.message);
+    try {
+      const signUpResponse = await authClient.signUp.email({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+      });
+      if (signUpResponse.error) {
+        Alert.alert("Error", signUpResponse.error.message);
+        return;
+      }
+    } catch (err) {
+      Alert.alert("An error occured");
       return;
     }
   };
 
-  const initialValues = { username: '', password: '' }
+  const initialValues = { name: '', email: '', password: '' }
   return (
     <SafeAreaView style={authScreenStyles.screen}>
       <Image
@@ -51,10 +57,12 @@ const SignUp = () => {
         initialValues={initialValues}
         onSubmit={handleSignUp}
         validationSchema={Yup.object().shape({
-          username: Yup.string()
-            .min(3, 'Username must be at least 3 characters')
-            .max(64, 'Username cannot be more than 64 characters')
-            .required('Please enter a username'),
+          name: Yup.string().min(3).required('Please enter your name'),
+          email: Yup.string()
+            .min(3, 'Email must be at least 3 characters')
+            .max(64, 'Email cannot be more than 64 characters')
+            .email('Pleas enter a valid email address')
+            .required('Please enter an email'),
           password: Yup.string()
             .min(8, 'Password must be at least 8 characters.')
             .matches(
@@ -69,21 +77,38 @@ const SignUp = () => {
             <Surface elevation={0}>
               <TextInput
                 maxLength={64}
-                label="Username"
-                value={values.username}
-                error={!!errors.username}
-                onBlur={handleBlur('username')}
-                right={64 - values.username.length}
-                placeholder="Choose a username..."
-                onChangeText={handleChange('username')}
+                label="Name"
+                value={values.name}
+                error={!!errors.name}
+                onBlur={handleBlur('name')}
+                right={64 - values.name.length}
+                placeholder="Type your name..."
+                onChangeText={handleChange('name')}
               />
-              <HelperText type="error" visible={!!errors.username}>
-                {errors.username}
+              <HelperText type="error" visible={!!errors.name}>
+                {errors.name}
               </HelperText>
             </Surface>
 
             <Surface elevation={0}>
               <TextInput
+                maxLength={64}
+                label="Email"
+                value={values.email}
+                error={!!errors.email}
+                onBlur={handleBlur('email')}
+                right={64 - values.email.length}
+                placeholder="Type your email..."
+                onChangeText={handleChange('email')}
+              />
+              <HelperText type="error" visible={!!errors.email}>
+                {errors.email}
+              </HelperText>
+            </Surface>
+
+            <Surface elevation={0}>
+              <TextInput
+                secureTextEntry
                 maxLength={64}
                 label="Password"
                 value={values.password}

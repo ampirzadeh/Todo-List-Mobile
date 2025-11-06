@@ -19,18 +19,22 @@ import { View } from 'react-native';
 
 const SignIn = () => {
   const handleSignIn = async (values: typeof initialValues) => {
-    const signInResponse = await authClient.signIn.email({
-      email: values.username,
-      password: values.password,
-    });
-    if (signInResponse.error) {
-      Alert.alert("Error", signInResponse.error.message);
+    try {
+      const signInResponse = await authClient.signIn.email({
+        email: values.email,
+        password: values.password,
+      });
+      if (signInResponse.error) {
+        Alert.alert("Error", signInResponse.error.message);
+        return;
+      }
+    } catch (err) {
+      Alert.alert("An error occured");
       return;
     }
   };
 
-
-  const initialValues = { username: '', password: '' }
+  const initialValues = { email: '', password: '' }
   return (
     <SafeAreaView style={authScreenStyles.screen}>
       <Image
@@ -53,17 +57,12 @@ const SignIn = () => {
         initialValues={initialValues}
         onSubmit={handleSignIn}
         validationSchema={Yup.object().shape({
-          username: Yup.string()
-            .min(3, 'Username must be at least 3 characters')
-            .max(64, 'Username cannot be more than 64 characters')
-            .required('Please enter a username'),
-          password: Yup.string()
-            .min(8, 'Password must be at least 8 characters.')
-            .matches(
-              /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/,
-              'Must include 1 uppercase, 1 lowercase, 1 number and 1 special case character',
-            )
-            .required('Please enter a password'),
+          email: Yup.string()
+            .min(3, 'Email must be at least 3 characters')
+            .max(64, 'Email cannot be more than 64 characters')
+            .email('Pleas enter a valid email address')
+            .required('Please enter an email'),
+          password: Yup.string().required('Please enter a password'),
         })}
       >
         {({ handleChange, handleBlur, handleSubmit, values, errors, isValid }) => (
@@ -71,21 +70,22 @@ const SignIn = () => {
             <Surface elevation={0}>
               <TextInput
                 maxLength={64}
-                label="Username"
-                value={values.username}
-                error={!!errors.username}
-                onBlur={handleBlur('username')}
-                right={64 - values.username.length}
-                placeholder="Enter your username..."
-                onChangeText={handleChange('username')}
+                label="Email"
+                value={values.email}
+                error={!!errors.email}
+                onBlur={handleBlur('email')}
+                right={64 - values.email.length}
+                placeholder="Enter your email..."
+                onChangeText={handleChange('email')}
               />
-              <HelperText type="error" visible={!!errors.username}>
-                {errors.username}
+              <HelperText type="error" visible={!!errors.email}>
+                {errors.email}
               </HelperText>
             </Surface>
 
             <Surface elevation={0}>
               <TextInput
+                secureTextEntry
                 maxLength={64}
                 label="Password"
                 value={values.password}

@@ -54,74 +54,6 @@ export default function HomeScreen() {
     , {
       title: 'First item',
       description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
-    }
-    , {
-      title: 'First item',
-      description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
-    }
-    , {
-      title: 'First item',
-      description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
-    }
-    , {
-      title: 'First item',
-      description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
-    }
-    , {
-      title: 'First item',
-      description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
-    }
-    , {
-      title: 'First item',
-      description: 'Item description'
-    },
-    {
-      title: 'Second item',
-      description: 'Item description'
-    },
-    {
-      title: 'Third item',
-      description: 'Item description'
     }
   ]
 
@@ -227,11 +159,11 @@ export default function HomeScreen() {
           <List.Subheader>Not yet completed</List.Subheader>
           {todos.map((data, idx) => {
             return (
-              <Tooltip title="DATE ADDEDE TODO">
+              <Tooltip key={`item-${idx}`}
+                title="DATE ADDEDE TODO">
                 <List.Item
                   title={data.title}
                   description={data.description}
-                  key={`item-${idx}`}
                   onPress={() => { }}
                   right={() => {
                     return (
@@ -250,11 +182,10 @@ export default function HomeScreen() {
           <List.Subheader>Completed</List.Subheader>
           {done.map((data, idx) => {
             return (
-              <Tooltip title="DATE ADDED TODO">
+              <Tooltip key={`item-${idx}`} title="DATE ADDED TODO">
                 <List.Item
                   title={data.title}
                   description={data.description}
-                  key={`item-${idx}`}
                   onPress={() => { }}
                   titleStyle={{ textDecorationStyle: 'solid', textDecorationLine: 'line-through', textDecorationColor: '#ddd' }}
                   descriptionStyle={{ textDecorationStyle: 'solid', textDecorationLine: 'line-through', textDecorationColor: '#ddd' }}
