@@ -13,7 +13,7 @@ import {
 } from 'react-native-paper'
 import * as Yup from 'yup'
 import { authClient } from '@/lib/auth-client';
-import { styles as authScreenStyles } from '@/lib/styles';
+import { styles } from '@/lib/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 
@@ -24,23 +24,24 @@ const SignIn = () => {
         email: values.email,
         password: values.password,
       });
+      Alert.alert(JSON.stringify(signInResponse));
       if (signInResponse.error) {
         Alert.alert("Error", signInResponse.error.message);
         return;
       }
     } catch (err) {
-      Alert.alert("An error occured");
+      Alert.alert(JSON.stringify({ email: err }));
       return;
     }
   };
 
   const initialValues = { email: '', password: '' }
   return (
-    <SafeAreaView style={authScreenStyles.screen}>
+    <SafeAreaView style={styles.authScreen}>
       <Image
         alt="Logo"
         source={require('@/assets/images/icon.png')}
-        style={authScreenStyles.logo}
+        style={styles.logo}
       />
 
       <View style={{ marginVertical: 16, alignItems: 'center' }}>

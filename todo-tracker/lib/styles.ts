@@ -1,13 +1,12 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  screen: {
+  authScreen: {
     flex: 1,
     alignContent: 'center',
     justifyContent: 'center',
     gap: 20,
     paddingHorizontal: 15,
-    maxWidth: 1000,
   },
   logo: {
     height: 125,
@@ -19,4 +18,12 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  homeScreen: {
+    flex: 1,
+    alignContent: 'center',
+    gap: 20,
+    paddingVertical: 15,
+    paddingLeft: 15,
+    paddingRight: 0
+  }
 })

@@ -13,7 +13,7 @@ import {
 } from 'react-native-paper'
 import * as Yup from 'yup'
 import { authClient } from '@/lib/auth-client';
-import { styles as authScreenStyles } from '@/lib/styles';
+import { styles } from '@/lib/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SignUp = () => {
@@ -36,11 +36,11 @@ const SignUp = () => {
 
   const initialValues = { name: '', email: '', password: '' }
   return (
-    <SafeAreaView style={authScreenStyles.screen}>
+    <SafeAreaView style={styles.authScreen}>
       <Image
         alt="Logo"
         source={require('@/assets/images/icon.png')}
-        style={authScreenStyles.logo}
+        style={styles.logo}
       />
 
       <View style={{ marginVertical: 16, alignItems: 'center' }}>
