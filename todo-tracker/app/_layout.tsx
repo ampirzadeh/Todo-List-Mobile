@@ -3,11 +3,10 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import { authClient } from "@/lib/auth-client";
-
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { adaptNavigationTheme } from 'react-native-paper';
 import { Material3ThemeProvider } from '@/lib/theme';
+import { useUser } from '@/lib/api';
 
 const { DarkTheme, LightTheme } = adaptNavigationTheme({
   reactNavigationDark: NavDarkTheme,
@@ -16,8 +15,7 @@ const { DarkTheme, LightTheme } = adaptNavigationTheme({
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const { data: session } = authClient.useSession();
-  const isAuthenticated = !!session;
+  const { isError, user } = useUser()
 
   return (
     <ThemeProvider
@@ -29,10 +27,10 @@ export default function RootLayout() {
     >
       <Material3ThemeProvider>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={isAuthenticated}>
+          <Stack.Protected guard={!!user}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
-          <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Protected guard={isError || !user}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>

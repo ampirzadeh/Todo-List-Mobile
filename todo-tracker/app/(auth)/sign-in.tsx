@@ -12,7 +12,7 @@ import {
   Text,
 } from 'react-native-paper'
 import * as Yup from 'yup'
-import { authClient } from '@/lib/auth-client';
+import { signIn } from '@/lib/api';
 import { styles } from '@/lib/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -20,17 +20,12 @@ import { View } from 'react-native';
 const SignIn = () => {
   const handleSignIn = async (values: typeof initialValues) => {
     try {
-      const signInResponse = await authClient.signIn.email({
-        email: values.email,
-        password: values.password,
-      });
-      Alert.alert(JSON.stringify(signInResponse));
-      if (signInResponse.error) {
-        Alert.alert("Error", signInResponse.error.message);
-        return;
-      }
-    } catch (err) {
-      Alert.alert(JSON.stringify({ email: err }));
+      await signIn(
+        values.email,
+        values.password,
+      );
+    } catch (err: any) {
+      Alert.alert("An error occured", err.message || "");
       return;
     }
   };

@@ -13,7 +13,11 @@ const Storage = {
       ? localStorage.setItem(key, value)
       : SecureStore.setItem(key, value);
   },
-};
 
+  removeItem(key: string) {
+    if (isWeb) localStorage.removeItem(key)
+    else SecureStore.deleteItemAsync(key).then(() => {})
+  }
+};
 
 export default Storage

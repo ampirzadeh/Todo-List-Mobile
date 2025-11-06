@@ -12,24 +12,20 @@ import {
   Text,
 } from 'react-native-paper'
 import * as Yup from 'yup'
-import { authClient } from '@/lib/auth-client';
 import { styles } from '@/lib/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { signUp } from '../../lib/api'
 
 const SignUp = () => {
   const handleSignUp = async (values: typeof initialValues) => {
     try {
-      const signUpResponse = await authClient.signUp.email({
-        name: values.name,
-        email: values.email,
-        password: values.password,
-      });
-      if (signUpResponse.error) {
-        Alert.alert("Error", signUpResponse.error.message);
-        return;
-      }
-    } catch (err) {
-      Alert.alert("An error occured");
+      await signUp(
+        values.name,
+        values.email,
+        values.password,
+      );
+    } catch (err: any) {
+      Alert.alert("An error occured", err.message || "");
       return;
     }
   };

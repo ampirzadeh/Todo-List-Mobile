@@ -9,43 +9,46 @@ import { FC, useState } from 'react';
 import { Formik } from 'formik';
 import { useMaterial3ThemeContext } from '@/lib/theme';
 
-import useSWR from 'swr'
-import { authClient } from '@/lib/auth-client';
-import Storage from '@/lib/storage';
+import { KeyedMutator, mutate as mutateGlobal } from 'swr'
 
-interface APIError {
-  success: boolean
-  message: string
-}
-interface ITodoItem {
-  id: number
-  title: string
-  description: string
-  createdAt: number
-  done: number
-}
-type APITodos = { todos: ITodoItem[] }
-type APIResponse = APIError | APITodos
+import { ITodoItem, useTodoList, deleteTodo as deleteTodoRequest, toggleTodo as toggleTodoRequest, APIResponse, createTodo } from '../../lib/api'
 
-const fetcher = (url: string, token: string) => {
-  fetch(`https://efe2e78ed38c.ngrok-free.app${url}`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-  }).then(r => r.json())
-}
-
-const TodoItem: FC<ITodoItem> = ({ title, description, createdAt, id, done }) => {
-  const deleteItem = () => {
-
-  }
-  const doneItem = () => {
-
-  }
-
+const TodoItem: FC<ITodoItem & { mutate: KeyedMutator<APIResponse> }> = ({ title, description, createdAt, id, done, mutate }) => {
   const getFormattedDate = () => {
     const d = new Date(createdAt * 1000) // convert from seconds to milliseconds
-    return d.getDate().toString()
+    return d.toUTCString()
+  }
+
+  const deleteTodo = async () => {
+    await deleteTodoRequest(id)
+    mutate((x) => {
+      if (x) {
+        if ('success' in x) { }
+        else {
+          return { todos: x.todos.filter((x) => x.id !== id) }
+        }
+      }
+    })
+  }
+
+  const toggleTodo = async () => {
+    await toggleTodoRequest(id)
+    // mutate((x) => {
+    //   if (x) {
+    //     if ('success' in x) { }
+    //     else {
+    //       let updatedTodos = x.todos
+    //       let idx = updatedTodos.findIndex((x) => x.id === id)
+    //       updatedTodos[idx].done = updatedTodos[idx].done === 0 ? 1 : 0
+    //       return {
+    //         todos: updatedTodos
+    //       }
+    //     }
+    //   }
+    // })
+    //
+    mutateGlobal('/todos?done=1')
+    mutateGlobal('/todos?done=0')
   }
 
   return (
@@ -60,8 +63,8 @@ const TodoItem: FC<ITodoItem> = ({ title, description, createdAt, id, done }) =>
         right={() => {
           return (
             <>
-              <IconButton iconColor='red' icon='delete' onPress={deleteItem} />
-              <IconButton iconColor='green' icon='check' onPress={doneItem} />
+              <IconButton iconColor='red' icon='delete' onPress={deleteTodo} />
+              <IconButton iconColor='green' icon='check' onPress={toggleTodo} />
             </>
           )
         }}
@@ -70,35 +73,23 @@ const TodoItem: FC<ITodoItem> = ({ title, description, createdAt, id, done }) =>
   )
 }
 
-const TodoList = ({ index, done }: { done: boolean, index: number }) => {
-  const token = Storage.getItem("bearer_token");
-  console.log(token)
-  const { data, isLoading, error } = useSWR<APIResponse>([`/todos?page=${index}&done=${+done}`, token], ([url, token]) => fetcher(url, token));
-  if (isLoading || !data || error) return <View><Text>{JSON.stringify({ data, error })}</Text></View>
+const TodoList = ({ done }: { done: boolean }) => {
+  const { isLoading, data, error, mutate } = useTodoList(done)
+  if (isLoading || !data || error) return <SafeAreaView><View><Text>Loading</Text></View></SafeAreaView>
   if ('success' in data) return <SafeAreaView> <View> <Text>{data.message}</Text> </View> </SafeAreaView>
-  return data.todos.map(item => <TodoItem key={item.id} {...item} />)
+  return data.todos.map(item => <TodoItem key={item.id} mutate={mutate} {...item} />)
 }
 
 const TodoListSection: FC<{ subheader: string, done: boolean }> = ({ subheader, done }) => {
-  const pages = []
-  const [cnt, setCnt] = useState(1)
-  for (let i = 1; i <= cnt; i++) {
-    pages.push(<TodoList done={done} index={i} key={i} />)
-  }
-
   return (
     <List.Section>
       <List.Subheader>{subheader}</List.Subheader>
-      {pages}
+      <TodoList done={done} />
     </List.Section>
   )
 }
 
 const TodoForm: FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
-  const addItem = () => {
-
-  }
-
   const initialValues = {
     title: '',
     description: ''
@@ -108,7 +99,12 @@ const TodoForm: FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
     <Formik
       validateOnMount
       initialValues={initialValues}
-      onSubmit={addItem}
+      onSubmit={(values) => {
+        createTodo(values.title, values.description)
+        onDismiss()
+        mutateGlobal('/todos?done=1')
+        mutateGlobal('/todos?done=0')
+      }}
       validationSchema={Yup.object().shape({
         title: Yup.string()
           .max(64, 'Task cannot be more than 64 characters')
@@ -193,15 +189,9 @@ export default function HomeScreen() {
 
       <Text variant='displayLarge'> To-Do's </Text>
 
-      <Button onPress={() => {
-        authClient.signOut()
-      }}>
-        Sign out
-      </Button>
-
       <ScrollView>
         <TodoListSection subheader='Not yet complete' done={false} />
-        {/* <TodoListSection subheader='Completed' done={true} /> */}
+        <TodoListSection subheader='Completed' done={true} />
       </ScrollView>
 
       <FAB
