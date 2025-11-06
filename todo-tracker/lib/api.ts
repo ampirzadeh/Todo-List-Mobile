@@ -5,7 +5,7 @@ import { mutate as mutateGlobal } from 'swr';
 
 import Axios from 'axios'
 
-const baseUrl = "https://efe2e78ed38c.ngrok-free.app"
+const baseUrl = "https://.ngrok-free.app" // <------ ngrok url here ------>
 const AUTH_TOKEN_KEY = "token"
 
 const axios = Axios.create({ baseURL: baseUrl })

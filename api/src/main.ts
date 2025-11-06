@@ -3,6 +3,7 @@ import router from './router'
 import morgan from 'morgan';
 import helmet from 'helmet';
 import cors from 'cors'
+import config from './lib/config';
 
 const app = express()
 
@@ -12,7 +13,7 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
 app.use(helmet())
 app.use(cors({
-  origin: "http://localhost:8081",
+  origin: config.corsOrigin,
   methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true,
 }))
