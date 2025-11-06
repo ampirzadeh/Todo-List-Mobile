@@ -1,0 +1,1 @@
+create table "todos" ("id" integer not null primary key autoincrement, "title" text not null, "description" text default '', "done" boolean not null, "user" integer not null, "createdAt" date not null);
